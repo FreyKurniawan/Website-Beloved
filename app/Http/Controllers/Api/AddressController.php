@@ -32,32 +32,32 @@ class AddressController extends Controller
         return (new AddressResource($address))->response()->setStatusCode(201);
     }
 
-    public function show(Request $request, int $address): AddressResource
+    public function show(Request $request, int|string $address): AddressResource
     {
         return new AddressResource($this->mine($request, $address));
     }
 
-    public function update(AddressRequest $request, int $address): AddressResource
+    public function update(AddressRequest $request, int|string $address): AddressResource
     {
         $model = $this->mine($request, $address);
 
         return new AddressResource($this->addresses->update($model, $request->validated()));
     }
 
-    public function destroy(Request $request, int $address): Response
+    public function destroy(Request $request, int|string $address): Response
     {
         $this->addresses->delete($this->mine($request, $address));
 
         return response()->noContent();
     }
 
-    public function primary(Request $request, int $address): AddressResource
+    public function primary(Request $request, int|string $address): AddressResource
     {
         return new AddressResource($this->addresses->makePrimary($this->mine($request, $address)));
     }
 
-    private function mine(Request $request, int $id): Address
+    private function mine(Request $request, int|string $id): Address
     {
-        return $request->user()->addresses()->findOrFail($id);
+        return $request->user()->addresses()->findOrFail((int) $id);
     }
 }
