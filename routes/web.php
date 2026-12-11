@@ -3,12 +3,24 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PasswordResetController;
  
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
     Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
+    // Lupa kata sandi 
+    Route::get('/lupa-sandi', [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/lupa-sandi', [PasswordResetController::class, 'send'])
+        ->middleware('throttle:5,1')->name('password.email');
+    Route::get('/lupa-sandi/verifikasi', [PasswordResetController::class, 'verifyForm'])->name('password.verify');
+    Route::post('/lupa-sandi/kirim-ulang', [PasswordResetController::class, 'resend'])
+        ->middleware('throttle:5,1')->name('password.resend');
+    Route::put('/lupa-sandi/verifikasi', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:10,1')->name('password.update');
+    Route::get('/lupa-sandi/selesai', [PasswordResetController::class, 'done'])->name('password.done');
+
 });
  
 Route::post('/logout', [AuthController::class, 'logout'])

@@ -37,7 +37,10 @@
                     </div>
  
                     <div class="field">
-                        <label class="label" for="password"><span>Kata sandi</span><span class="eyebrow">Lupa sandi?</span></label>
+                        <label class="label" for="password">
+                            <span>Kata sandi</span>
+                            <a href="{{ route('password.request') }}" class="eyebrow">Lupa sandi?</a>
+                        </label>
                         <input class="input" type="password" id="password" name="password" placeholder="........">
                         @error('password') <div class="error">{{ $message }}</div> @enderror
                     </div>
