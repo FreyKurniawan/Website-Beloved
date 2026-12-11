@@ -1,7 +1,33 @@
 <?php
-
+ 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
+ 
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
 });
+ 
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+ 
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/akun', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/akun/profil', [AccountController::class, 'updateProfile'])->name('account.profile');
+    Route::put('/akun/alamat', [AccountController::class, 'updateAddress'])->name('account.address');
+    Route::put('/akun/sandi', [AccountController::class, 'updatePassword'])->name('account.password');
+});
+ 
+Route::middleware(['auth', 'role:admin'])->prefix('admin/akun')->name('admin.account.')->group(function () {
+    Route::get('/', [AccountController::class, 'adminEdit'])->name('edit');
+    Route::put('/profil', [AccountController::class, 'adminUpdateProfile'])->name('profile');
+    Route::put('/sandi', [AccountController::class, 'updatePassword'])->name('password');
+});
+ 
+require __DIR__ . '/storefront.php';  // milik Anggota 2
+require __DIR__ . '/shop.php';        // milik Anggota 3
+require __DIR__ . '/admin.php';       // milik Anggota 4
