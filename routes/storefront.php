@@ -25,4 +25,7 @@ Route::get('/galeri-gaya', [GalleryController::class, 'index'])->name('gallery.i
 Route::middleware('auth')->group(function () {
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
     Route::post('/wishlist/{product}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::post('/wishlist', [WishlistController::class, 'store'])->name('wishlist.store');
+    Route::put('/wishlist/{item}', [WishlistController::class, 'update'])->whereNumber('item')->name('wishlist.update');
+    Route::delete('/wishlist/{item}', [WishlistController::class, 'destroy'])->whereNumber('item')->name('wishlist.destroy');
 });
