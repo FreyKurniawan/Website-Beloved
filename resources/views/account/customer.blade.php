@@ -12,6 +12,7 @@
         <aside class="account-menu">
             <a href="#profil">Profil saya</a>
             <a href="#alamat">Alamat pengiriman</a>
+            <a href="{{ route('addresses.index') }}">Kelola semua alamat</a>
             <a href="#sandi">Kata sandi</a>
             <a href="{{ route('orders.index') }}">Pesanan saya</a>
             <form method="POST" action="{{ route('logout') }}">

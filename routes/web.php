@@ -1,6 +1,7 @@
 <?php
  
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordResetController;
@@ -32,6 +33,15 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::put('/akun/profil', [AccountController::class, 'updateProfile'])->name('account.profile');
     Route::put('/akun/alamat', [AccountController::class, 'updateAddress'])->name('account.address');
     Route::put('/akun/sandi', [AccountController::class, 'updatePassword'])->name('account.password');
+
+    Route::resource('akun/alamat-saya', AddressController::class)
+        ->parameters(['alamat-saya' => 'address'])
+        ->names('addresses')
+        ->except('show');
+
+    Route::patch('/akun/alamat-saya/{address}/utama', [AddressController::class, 'primary'])
+        ->whereNumber('address')
+        ->name('addresses.primary');
 });
  
 Route::middleware(['auth', 'role:admin'])->prefix('admin/akun')->name('admin.account.')->group(function () {
