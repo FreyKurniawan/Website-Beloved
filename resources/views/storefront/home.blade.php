@@ -3,7 +3,7 @@
 @section('title', 'Beranda')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
+<link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
 @endpush
 
 @section('content')
@@ -22,10 +22,22 @@
 
 <section class="facts">
     <div class="container grid grid-4">
-        <div><p class="eyebrow">Bahan</p><strong>100% katun tebal</strong><p class="muted">Tidak mudah menyusut</p></div>
-        <div><p class="eyebrow">Produksi</p><strong>Edisi terbatas</strong><p class="muted">Tidak diproduksi ulang</p></div>
-        <div><p class="eyebrow">Pengiriman</p><strong>Kirim dalam 24 jam</strong><p class="muted">Paket terlacak &amp; aman</p></div>
-        <div><p class="eyebrow">Garansi</p><strong>Tukar size 7 hari</strong><p class="muted">Selama segel masih utuh</p></div>
+        <div>
+            <p class="eyebrow">Bahan</p><strong>100% katun tebal</strong>
+            <p class="muted">Tidak mudah menyusut</p>
+        </div>
+        <div>
+            <p class="eyebrow">Produksi</p><strong>Edisi terbatas</strong>
+            <p class="muted">Tidak diproduksi ulang</p>
+        </div>
+        <div>
+            <p class="eyebrow">Pengiriman</p><strong>Kirim dalam 24 jam</strong>
+            <p class="muted">Paket terlacak &amp; aman</p>
+        </div>
+        <div>
+            <p class="eyebrow">Garansi</p><strong>Tukar size 7 hari</strong>
+            <p class="muted">Selama segel masih utuh</p>
+        </div>
     </div>
 </section>
 
@@ -36,7 +48,7 @@
 
     <div class="grid grid-4" style="margin-top:24px">
         @foreach ($featured as $product)
-            @include('storefront._product-card', ['product' => $product])
+        @include('storefront._product-card', ['product' => $product])
         @endforeach
     </div>
 
@@ -49,9 +61,15 @@
         <blockquote>"Pakaian dengan proporsi tegas dan kualitas tekstil nusantara."</blockquote>
         <p>Dirancang dengan potongan presisi dan bahan katun pilihan dari Bandung.</p>
         <div class="grid grid-3 stats" style="margin-top:24px">
-            <div><span class="big">450</span><p class="eyebrow">Gramasi katun</p></div>
-            <div><span class="big">100%</span><p class="eyebrow">Produksi lokal</p></div>
-            <div><span class="big">&le;150</span><p class="eyebrow">Pcs per koleksi</p></div>
+            <div><span class="big">450</span>
+                <p class="eyebrow">Gramasi katun</p>
+            </div>
+            <div><span class="big">100%</span>
+                <p class="eyebrow">Produksi lokal</p>
+            </div>
+            <div><span class="big">&le;150</span>
+                <p class="eyebrow">Pcs per koleksi</p>
+            </div>
         </div>
     </div>
 </section>

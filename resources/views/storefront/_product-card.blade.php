@@ -3,23 +3,23 @@
 <article class="pcard">
     <a href="{{ route('products.show', $product) }}" class="pcard-media">
         @if ($product->cover_url)
-            <img src="{{ $product->cover_url }}" alt="{{ $product->name }}">
+        <img src="{{ $product->cover_url }}" alt="{{ $product->name }}">
         @else
-            <div class="ph">{{ $product->name }}</div>
+        <div class="ph">{{ $product->name }}</div>
         @endif
 
         <div class="pcard-badges">
             @if ($product->discount_percent > 0)
-                <span class="badge badge-red">Diskon {{ $product->discount_percent }}%</span>
+            <span class="badge badge-red">Diskon {{ $product->discount_percent }}%</span>
             @endif
             @if ($product->gsm)
-                <span class="badge">{{ $product->gsm }} GSM</span>
+            <span class="badge">{{ $product->gsm }} GSM</span>
             @endif
             @if ($stock === 0)
-                <span class="badge badge-soft">Habis</span>
+            <span class="badge badge-soft">Habis</span>
             @elseif ($stock < \App\Models\Product::LOW_STOCK)
                 <span class="badge badge-red">Sisa {{ $stock }} pcs</span>
-            @endif
+                @endif
         </div>
     </a>
 
@@ -32,10 +32,10 @@
 
         <p class="price num">
             @if ($product->discount_percent > 0)
-                <span class="text-red">@rupiah($product->final_price)</span>
-                <s class="muted">@rupiah($product->price)</s>
+            <span class="text-red">@rupiah($product->final_price)</span>
+            <s class="muted">@rupiah($product->price)</s>
             @else
-                @rupiah($product->price)
+            @rupiah($product->price)
             @endif
         </p>
 
