@@ -114,7 +114,7 @@ class CartCheckoutFlowTest extends TestCase
             ->post(route('payments.confirm', $order))
             ->assertRedirect(route('orders.show', $order));
 
-        $this->assertEquals('processing', $order->fresh()->status);
+        $this->assertEquals('paid', $order->fresh()->status);
         $this->assertEquals('paid', $order->fresh()->payment->status);
     }
 
