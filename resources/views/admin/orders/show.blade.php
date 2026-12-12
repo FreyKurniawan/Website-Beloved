@@ -1,13 +1,13 @@
 @extends('layouts.admin')
- 
+
 @section('title', 'Pesanan ' . $order->order_number)
 @section('crumb', 'Pesanan / ' . $order->order_number)
- 
+
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/shop.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 @endpush
- 
+
 @section('content')
 <div class="page-head">
     <div>
@@ -19,14 +19,43 @@
         <a href="{{ route('admin.orders.index') }}" class="btn btn-outline">&larr; Daftar pesanan</a>
     </div>
 </div>
- 
+
 <div class="split">
     <div>
         <section class="panel">
             <h3>Alur status</h3>
-            @include('shop._timeline', ['order' => $order])
+            @php
+                $steps = [
+                    'pending'   => 'Menunggu Pembayaran',
+                    'paid'      => 'Pembayaran Terverifikasi',
+                    'qc'        => 'Quality Control (QC)',
+                    'packed'    => 'Pengemasan Pesanan',
+                    'shipped'   => 'Diserahkan ke Kurir',
+                    'delivered' => 'Pesanan Selesai',
+                ];
+                $keys = array_keys($steps);
+                $currentIndex = array_search($order->status, $keys);
+            @endphp
+
+            @if ($order->status === 'cancelled')
+                <p class="badge badge-red">Pesanan Dibatalkan</p>
+            @elseif ($order->status === 'returned')
+                <p class="badge badge-red">Pesanan Diretur</p>
+            @else
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                    @foreach ($steps as $key => $label)
+                        @php
+                            $idx = array_search($key, $keys);
+                            $done = $currentIndex !== false && $idx <= $currentIndex;
+                        @endphp
+                        <span class="badge {{ $done ? '' : 'badge-soft' }}">
+                            {{ $done ? '✓ ' : '' }}{{ $label }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
         </section>
- 
+
         <section class="panel">
             <h3>Item pesanan</h3>
             <table class="table">
@@ -50,7 +79,7 @@
             </div>
         </section>
     </div>
- 
+
     <div>
         <section class="panel">
             <h3>Pengiriman</h3>
@@ -59,13 +88,13 @@
             <p class="eyebrow" style="margin-top:8px">{{ $order->shipping_courier }} {{ $order->shipping_service }} / Resi: {{ $order->tracking_number ?? '-' }}</p>
             @if ($order->courier_note)<p class="note-box" style="margin-top:8px">Catatan kurir: {{ $order->courier_note }}</p>@endif
         </section>
- 
+
         <section class="panel">
             <h3>Pembayaran</h3>
             <p>{{ strtoupper($order->payment_method) }} {{ $order->payment_channel }}</p>
             <p class="eyebrow">Status: {{ $order->payment?->status ?? '-' }}</p>
         </section>
- 
+
         @if ($order->exchangeRequests->isNotEmpty())
             <section class="panel no-print">
                 <h3>Pengajuan tukar size</h3>
@@ -76,7 +105,7 @@
                         <p style="margin:6px 0">"{{ $exchange->reason }}"</p>
                         <span class="badge {{ $exchange->status === 'approved' ? 'badge-green' : ($exchange->status === 'rejected' ? 'badge-red' : 'badge-amber') }}">{{ \App\Models\ExchangeRequest::STATUS_LABELS[$exchange->status] }}</span>
                         @if ($exchange->admin_note) <span class="eyebrow"> / {{ $exchange->admin_note }}</span> @endif
- 
+
                         @if ($exchange->status === 'pending')
                             <form method="POST" action="{{ route('admin.exchanges.update', $exchange) }}" style="margin-top:10px">
                                 @csrf @method('PATCH')
@@ -92,7 +121,7 @@
                 <p class="eyebrow" style="margin-top:8px">Penukaran fisik dan penyesuaian stok dilakukan manual lewat halaman Stok Gudang.</p>
             </section>
         @endif
- 
+
         @if ($nextStatuses)
             <section class="panel no-print">
                 <h3>Ubah status</h3>

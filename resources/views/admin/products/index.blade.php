@@ -58,7 +58,9 @@
 <table class="table">
     <tr><th>Produk</th><th>Koleksi</th><th>Ukuran</th><th>Harga</th><th>Stok</th><th>Status</th><th></th></tr>
     @forelse ($products as $product)
-        @php($total = $product->total_stock)
+        @php
+            $total = $product->total_stock;
+        @endphp
         <tr class="{{ $product->status === 'live' && $product->stock_status !== 'aman' ? 'row-low' : '' }}">
             <td>
                 <div class="prod-cell">

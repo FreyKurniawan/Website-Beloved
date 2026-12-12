@@ -360,4 +360,37 @@ class OrderService
             return $lockedOrder->refresh()->load(['items', 'payment', 'statusLogs']);
         });
     }
+
+    public function changeStatus(Order $order, string $newStatus, ?string $note = null, ?int $actorId = null): Order
+    {
+        $actor = $actorId ? User::find($actorId) : null;
+
+        if ($newStatus === 'cancelled') {
+            return $this->cancelOrder($order, $note ?: 'Dibatalkan oleh admin.', $actor);
+        }
+
+        return DB::transaction(function () use ($order, $newStatus, $note, $actorId) {
+            $lockedOrder = Order::where('id', $order->id)->lockForUpdate()->firstOrFail();
+
+            $updates = ['status' => $newStatus];
+            if ($newStatus === 'shipped' && ! $lockedOrder->shipped_at) {
+                $updates['shipped_at'] = now();
+            }
+            if ($newStatus === 'delivered' && ! $lockedOrder->delivered_at) {
+                $updates['delivered_at'] = now();
+            }
+
+            $lockedOrder->update($updates);
+
+            $label = Order::STATUS_LABELS[$newStatus] ?? $newStatus;
+            OrderStatusLog::create([
+                'order_id' => $lockedOrder->id,
+                'status' => $newStatus,
+                'note' => $note ?: "Status diperbarui menjadi {$label}.",
+                'user_id' => $actorId,
+            ]);
+
+            return $lockedOrder->refresh()->load(['items', 'payment', 'statusLogs']);
+        });
+    }
 }
