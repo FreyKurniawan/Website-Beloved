@@ -1,3 +1,10 @@
+@php
+    $user = $user ?? auth()->user();
+    $addresses = $addresses ?? ($user?->addresses ?? collect());
+    $primaryAddress = $primaryAddress ?? $addresses->firstWhere('is_primary', true);
+    $shippingServices = $shippingServices ?? \App\Models\ShippingService::where('is_active', true)->get();
+    $insuranceFee = $insuranceFee ?? 5000;
+@endphp
 @extends('layouts.app')
 
 @section('title', 'Checkout')
@@ -59,11 +66,11 @@
                     <div class="field-grid">
                         <div>
                             <label class="form-label" for="recipient_name">Nama Penerima</label>
-                            <input id="recipient_name" type="text" name="recipient_name" value="{{ old('recipient_name', $user->name) }}" class="form-input">
+                            <input id="recipient_name" type="text" name="recipient_name" value="{{ old('recipient_name', $user?->name) }}" class="form-input">
                         </div>
                         <div>
                             <label class="form-label" for="recipient_phone">No. Telepon</label>
-                            <input id="recipient_phone" type="text" name="recipient_phone" value="{{ old('recipient_phone', $user->phone) }}" class="form-input">
+                            <input id="recipient_phone" type="text" name="recipient_phone" value="{{ old('recipient_phone', $user?->phone) }}" class="form-input">
                         </div>
                         <div>
                             <label class="form-label" for="shipping_city">Kota / Kabupaten</label>
