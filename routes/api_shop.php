@@ -55,14 +55,14 @@ Route::prefix('shop')->name('api.shop.')->group(function () {
         })->name('orders.index');
 
         Route::get('/orders/{order}', function (Request $request, Order $order) {
-            $this->authorize('view', $order);
+            Gate::authorize('view', $order);
             $order->load(['items', 'payment']);
 
             return new OrderResource($order);
         })->name('orders.show');
 
         Route::post('/orders/{order}/pay', function (Request $request, Order $order, OrderService $orders): JsonResponse {
-            $this->authorize('pay', $order);
+            Gate::authorize('pay', $order);
             $updated = $orders->markPaid($order, $request->user());
 
             return response()->json([

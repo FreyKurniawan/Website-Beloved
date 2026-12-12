@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Shop;
 
+use Illuminate\Support\Facades\Gate;
+
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderStatusLog;
@@ -41,7 +43,7 @@ class OrderController extends Controller
 
     public function show(Request $request, Order $order): View
     {
-        $this->authorize('view', $order);
+        Gate::authorize('view', $order);
 
         $order->load([
             'items.product.images',
@@ -59,7 +61,7 @@ class OrderController extends Controller
 
     public function cancel(Request $request, Order $order): RedirectResponse
     {
-        $this->authorize('cancel', $order);
+        Gate::authorize('cancel', $order);
 
         $validated = $request->validate([
             'cancel_reason' => ['required', 'string', 'max:255'],
@@ -82,7 +84,7 @@ class OrderController extends Controller
 
     public function complete(Request $request, Order $order): RedirectResponse
     {
-        $this->authorize('confirmReceived', $order);
+        Gate::authorize('confirmReceived', $order);
 
         DB::transaction(function () use ($order, $request) {
             $order->update([

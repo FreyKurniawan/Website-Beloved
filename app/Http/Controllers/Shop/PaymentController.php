@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Shop;
 
+use Illuminate\Support\Facades\Gate;
+
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderService;
@@ -17,7 +19,7 @@ class PaymentController extends Controller
 
     public function show(Request $request, Order $order): View
     {
-        $this->authorize('view', $order);
+        Gate::authorize('view', $order);
 
         $order->load(['payment', 'items.product.images', 'statusLogs']);
 
@@ -35,7 +37,7 @@ class PaymentController extends Controller
 
     public function confirm(Request $request, Order $order): RedirectResponse
     {
-        $this->authorize('pay', $order);
+        Gate::authorize('pay', $order);
 
         $order->load('payment');
         $payment = $order->payment;
