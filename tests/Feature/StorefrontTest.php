@@ -26,10 +26,10 @@ class StorefrontTest extends TestCase
 
     public function test_katalog_dapat_dicari(): void
     {
-        $this->get('/katalog?q=Hoodie')
+        $this->get('/katalog?q=Citizen')
             ->assertOk()
-            ->assertSee('Oversized Acid Wash Hoodie')
-            ->assertDontSee('Boxy Heavyweight Tee');
+            ->assertSee('All Citizen Are Beloved White Regular')
+            ->assertDontSee('Beloved Is Our Homies');
     }
 
     public function test_katalog_dapat_difilter_kategori(): void
@@ -37,21 +37,23 @@ class StorefrontTest extends TestCase
         $this->get('/katalog?category=aksesoris')
             ->assertOk()
             ->assertSee('Raw Edge Beanie')
-            ->assertDontSee('Tactical Wide Cargo Pants');
+            ->assertDontSee('Beloved Is Our Homies');
     }
 
     public function test_detail_produk_menampilkan_harga_diskon(): void
     {
-        $this->get('/produk/oversized-acid-wash-hoodie')
+        Product::where('slug', 't-shirt-beloved-love-boxy-fit')->update(['discount_percent' => 20]);
+
+        $this->get('/produk/t-shirt-beloved-love-boxy-fit')
             ->assertOk()
-            ->assertSee('551.200');
+            ->assertSee('88.000');
     }
 
     public function test_produk_draft_mengembalikan_404(): void
     {
-        Product::where('slug', 'boxy-heavyweight-tee')->update(['status' => 'draft']);
+        Product::where('slug', 't-shirt-beloved-love-boxy-fit')->update(['status' => 'draft']);
 
-        $this->get('/produk/boxy-heavyweight-tee')->assertNotFound();
+        $this->get('/produk/t-shirt-beloved-love-boxy-fit')->assertNotFound();
     }
 
     public function test_reservasi_slot_membutuhkan_login(): void
@@ -79,12 +81,12 @@ class StorefrontTest extends TestCase
     public function test_toggle_wishlist_menyimpan_lalu_menghapus(): void
     {
         $frey = User::where('email', 'frey@beloved.test')->first();
-        $product = Product::where('slug', 'boxy-heavyweight-tee')->firstOrFail();
+        $product = Product::where('slug', 't-shirt-beloved-love-boxy-fit')->firstOrFail();
 
         $this->actingAs($frey)->post("/wishlist/{$product->slug}")->assertSessionHas('status');
         $this->assertDatabaseHas('wishlist_items', ['user_id' => $frey->id, 'product_id' => $product->id]);
 
-        $this->actingAs($frey)->get('/wishlist')->assertOk()->assertSee('Boxy Heavyweight Tee');
+        $this->actingAs($frey)->get('/wishlist')->assertOk()->assertSee('Beloved “Love” Boxy Fit');
 
         $this->actingAs($frey)->post("/wishlist/{$product->slug}");
         $this->assertDatabaseMissing('wishlist_items', ['user_id' => $frey->id, 'product_id' => $product->id]);
@@ -95,7 +97,7 @@ class StorefrontTest extends TestCase
         $frey = User::where('email', 'frey@beloved.test')->first();
         $frey->update(['favorite_size' => 'XL']);
 
-        $this->actingAs($frey)->get('/produk/oversized-acid-wash-hoodie')
+        $this->actingAs($frey)->get('/produk/long-sleeve-all-citizen-beloved-white-regular')
             ->assertOk()
             ->assertSee('<strong>XL</strong>', false);
     }

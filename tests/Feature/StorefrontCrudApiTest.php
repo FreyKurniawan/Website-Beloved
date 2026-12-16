@@ -24,7 +24,7 @@ class StorefrontCrudApiTest extends TestCase
         return User::factory()->create(['role' => 'customer']);
     }
 
-    private function product(string $slug = 'tactical-wide-cargo-pants'): Product
+    private function product(string $slug = 'long-sleeve-all-citizen-beloved-black-boxy-fit'): Product
     {
         return Product::where('slug', $slug)->firstOrFail();
     }
@@ -38,21 +38,21 @@ class StorefrontCrudApiTest extends TestCase
 
     public function test_api_katalog_dapat_dicari(): void
     {
-        $this->getJson('/api/products?q=Hoodie')
+        $this->getJson('/api/products?q=Citizen')
             ->assertOk()
-            ->assertJsonFragment(['slug' => 'oversized-acid-wash-hoodie'])
-            ->assertJsonMissing(['slug' => 'boxy-heavyweight-tee']);
+            ->assertJsonFragment(['slug' => 'long-sleeve-all-citizen-beloved-white-regular'])
+            ->assertJsonMissing(['slug' => 't-shirt-beloved-love-boxy-fit']);
     }
 
     public function test_api_detail_produk_dan_draft_tidak_terbuka(): void
     {
-        $this->getJson('/api/products/boxy-heavyweight-tee')
+        $this->getJson('/api/products/t-shirt-beloved-love-boxy-fit')
             ->assertOk()
-            ->assertJsonPath('data.slug', 'boxy-heavyweight-tee');
+            ->assertJsonPath('data.slug', 't-shirt-beloved-love-boxy-fit');
 
-        $this->product('boxy-heavyweight-tee')->update(['status' => 'draft']);
+        $this->product('t-shirt-beloved-love-boxy-fit')->update(['status' => 'draft']);
 
-        $this->getJson('/api/products/boxy-heavyweight-tee')->assertNotFound();
+        $this->getJson('/api/products/t-shirt-beloved-love-boxy-fit')->assertNotFound();
     }
 
     public function test_wishlist_web_create_update_delete(): void
