@@ -82,7 +82,7 @@ class AdminTest extends TestCase
     {
         $this->actingAs($this->admin())->post('/admin/produk', [
             'name' => 'Duplikat',
-            'sku' => 'BLVD-HD-04-ACD',
+            'sku' => 'BLVD-LS-04-BLK',
             'category_id' => Category::first()->id,
             'price' => 1,
             'cost_price' => 1,
