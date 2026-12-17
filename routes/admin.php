@@ -39,4 +39,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
+
+    Route::delete('/produk/{product}/foto/{image}', [ProductController::class, 'destroyImage'])
+    ->name('products.images.destroy');
 });

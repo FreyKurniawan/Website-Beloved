@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -37,11 +38,11 @@ class ProductController extends Controller
         $query = Product::with(['variants', 'images', 'drop', 'category'])->search($filters['q'] ?? null);
 
         if (! empty($filters['category'])) {
-            $query->whereHas('category', fn ($c) => $c->where('slug', $filters['category']));
+            $query->whereHas('category', fn($c) => $c->where('slug', $filters['category']));
         }
 
         if (! empty($filters['drop'])) {
-            $query->whereHas('drop', fn ($d) => $d->where('slug', $filters['drop']));
+            $query->whereHas('drop', fn($d) => $d->where('slug', $filters['drop']));
         }
 
         if (! empty($filters['status'])) {
@@ -66,7 +67,7 @@ class ProductController extends Controller
             'filters' => $filters,
             'activeCount' => $liveProducts->count(),
             'inventory' => (int) ProductVariant::sum('stock'),
-            'criticalCount' => $liveProducts->filter(fn ($p) => $p->total_stock < Product::LOW_STOCK)->count(),
+            'criticalCount' => $liveProducts->filter(fn($p) => $p->total_stock < Product::LOW_STOCK)->count(),
             'weekSales' => (int) \App\Models\Order::whereIn('status', ReportController::REVENUE_STATUSES)
                 ->where('created_at', '>=', now()->subDays(7))->sum('total'),
             'nextDrop' => Drop::status('upcoming')->orderBy('release_at')->first(),
@@ -76,13 +77,16 @@ class ProductController extends Controller
     public function create(): View
     {
         return view('admin.products.form', $this->formData(new Product([
-            'status' => 'draft', 'discount_percent' => 0, 'price' => 0, 'cost_price' => 0,
+            'status' => 'draft',
+            'discount_percent' => 0,
+            'price' => 0,
+            'cost_price' => 0,
         ])));
     }
 
     public function store(ProductRequest $request): RedirectResponse
     {
-        $sizes = collect($request->input('stock', []))->filter(fn ($v) => $v !== null && $v !== '');
+        $sizes = collect($request->input('stock', []))->filter(fn($v) => $v !== null && $v !== '');
 
         if ($sizes->isEmpty()) {
             return back()->withInput()->withErrors(['stock' => 'Isi stok awal minimal pada satu ukuran.']);
@@ -106,7 +110,7 @@ class ProductController extends Controller
                 if ((int) $stock > 0) {
                     StockMovement::create([
                         'product_variant_id' => $variant->id,
-                        'user_id' => auth()->id(),
+                        'user_id' => $request->user()->id,
                         'type' => 'IN',
                         'quantity' => (int) $stock,
                         'reason' => 'Stok awal',
@@ -148,6 +152,16 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.index')
             ->with('status', 'Produk ' . $product->name . ' dihapus.');
+    }
+
+    public function destroyImage(Product $product, ProductImage $image): RedirectResponse
+    {
+        abort_unless($image->product_id === $product->id, 404);
+
+        Storage::disk('public')->delete($image->path);
+        $image->delete();
+
+        return back()->with('status', 'Foto dihapus.');
     }
 
     private function formData(Product $product): array

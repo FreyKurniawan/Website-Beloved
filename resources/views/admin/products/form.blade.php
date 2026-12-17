@@ -1,18 +1,18 @@
 @extends('layouts.admin')
- 
+
 @section('title', $product->exists ? 'Ubah Produk' : 'Tambah Produk')
 @section('crumb', 'Katalog / Produk / ' . ($product->exists ? 'Ubah' : 'Input SKU baru'))
- 
+
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 @endpush
- 
+
 @section('content')
 <form method="POST" enctype="multipart/form-data"
-      action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}">
+    action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}">
     @csrf
     @if ($product->exists) @method('PUT') @endif
- 
+
     <div class="page-head">
         <div>
             <h1>{{ $product->exists ? 'Ubah produk' : 'Tambah produk baru' }}</h1>
@@ -21,18 +21,18 @@
         <div class="actions">
             <a href="{{ route('admin.products.index') }}" class="btn btn-outline">Batal</a>
             @if ($product->exists)
-                <button class="btn">Simpan perubahan</button>
+            <button class="btn">Simpan perubahan</button>
             @else
-                <button class="btn btn-soft" name="intent" value="draft">Simpan draf</button>
-                <button class="btn" name="intent" value="publish">Simpan &amp; terbitkan</button>
+            <button class="btn btn-soft" name="intent" value="draft">Simpan draf</button>
+            <button class="btn" name="intent" value="publish">Simpan &amp; terbitkan</button>
             @endif
         </div>
     </div>
- 
+
     @if ($errors->any())
-        <div class="alert alert-error">Periksa kembali isian yang bertanda merah di bawah.</div>
+    <div class="alert alert-error">Periksa kembali isian yang bertanda merah di bawah.</div>
     @endif
- 
+
     <div class="form-grid">
         <div>
             <section class="panel">
@@ -52,7 +52,7 @@
                         <label class="label" for="category_id">Kategori</label>
                         <select class="select" id="category_id" name="category_id">
                             @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
+                            <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -62,7 +62,7 @@
                     <select class="select" id="drop_id" name="drop_id">
                         <option value="">Tanpa koleksi</option>
                         @foreach ($drops as $drop)
-                            <option value="{{ $drop->id }}" @selected(old('drop_id', $product->drop_id) == $drop->id)>{{ $drop->name }} ({{ $drop->status }})</option>
+                        <option value="{{ $drop->id }}" @selected(old('drop_id', $product->drop_id) == $drop->id)>{{ $drop->name }} ({{ $drop->status }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -71,7 +71,7 @@
                     <textarea class="textarea" id="description" name="description">{{ old('description', $product->description) }}</textarea>
                 </div>
             </section>
- 
+
             <section class="panel">
                 <h3>Material &amp; produksi</h3>
                 <div class="grid grid-2" style="gap:12px">
@@ -86,54 +86,56 @@
                     </div>
                 </div>
             </section>
- 
+
             @unless ($product->exists)
-                <section class="panel">
-                    <h3>Ukuran &amp; stok <span class="badge" id="total-stock-badge" style="margin-left:8px">0 pcs</span></h3>
-                    <div class="field">
-                        <label class="label" for="color">Warna</label>
-                        <input class="input" id="color" name="color" value="{{ old('color') }}" placeholder="Contoh: Acid Raw">
-                        @error('color') <div class="error">{{ $message }}</div> @enderror
+            <section class="panel">
+                <h3>Ukuran &amp; stok <span class="badge" id="total-stock-badge" style="margin-left:8px">0 pcs</span></h3>
+                <div class="field">
+                    <label class="label" for="color">Warna</label>
+                    <input class="input" id="color" name="color" value="{{ old('color') }}" placeholder="Contoh: Acid Raw">
+                    @error('color') <div class="error">{{ $message }}</div> @enderror
+                </div>
+                <p class="label">Stok per ukuran (kosongkan ukuran yang tidak dijual)</p>
+                <div class="grid grid-4" style="gap:10px">
+                    @foreach ($sizes as $size)
+                    <div>
+                        <label class="eyebrow" for="stock-{{ $size }}">{{ $size }}</label>
+                        <input class="input stock-input" type="number" min="0" id="stock-{{ $size }}" name="stock[{{ $size }}]" value="{{ old('stock.' . $size) }}">
                     </div>
-                    <p class="label">Stok per ukuran (kosongkan ukuran yang tidak dijual)</p>
-                    <div class="grid grid-4" style="gap:10px">
-                        @foreach ($sizes as $size)
-                            <div>
-                                <label class="eyebrow" for="stock-{{ $size }}">{{ $size }}</label>
-                                <input class="input stock-input" type="number" min="0" id="stock-{{ $size }}" name="stock[{{ $size }}]" value="{{ old('stock.' . $size) }}">
-                            </div>
-                        @endforeach
-                    </div>
-                    @error('stock') <div class="error">{{ $message }}</div> @enderror
-                </section>
+                    @endforeach
+                </div>
+                @error('stock') <div class="error">{{ $message }}</div> @enderror
+            </section>
             @endunless
         </div>
- 
+
         <div>
             <section class="panel">
                 <h3>Foto produk</h3>
                 @if ($product->exists && $product->images->isNotEmpty())
-                    <p class="eyebrow">Foto terpasang ({{ $product->images->count() }})</p>
-                    <div class="chips" style="margin:8px 0 14px">
-                        @foreach ($product->images as $image)
-                            <div style="text-align:center">
-                                <img class="thumb" src="{{ $image->url }}" alt="">
-                                <div class="eyebrow">{{ $image->caption }}</div>
-                            </div>
-                        @endforeach
+                <p class="eyebrow">Foto terpasang ({{ $product->images->count() }})</p>
+                <div class="chips" style="margin:8px 0 14px">
+                    @foreach ($product->images as $image)
+                    <div style="text-align:center">
+                        <img class="thumb" src="{{ $image->url }}" alt="">
+                        <div class="eyebrow">{{ $image->caption }}</div>
+                        <button type="submit" form="hapus-foto-{{ $image->id }}" class="btn btn-outline"
+                            onclick="return confirm('Hapus foto ini?')">Hapus</button>
                     </div>
+                    @endforeach
+                </div>
                 @endif
                 <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp">
                 <p class="eyebrow" style="margin:8px 0">JPG atau PNG, maksimal 5 MB per foto. Foto pertama menjadi sampul.</p>
                 <p class="label">Keterangan foto (urut sesuai file)</p>
                 <div class="grid grid-2" style="gap:8px">
                     @foreach (['Utama', 'Belakang', 'Detail', 'Model'] as $i => $caption)
-                        <input class="input" name="captions[{{ $i }}]" value="{{ old('captions.' . $i, $caption) }}">
+                    <input class="input" name="captions[{{ $i }}]" value="{{ old('captions.' . $i, $caption) }}">
                     @endforeach
                 </div>
                 @error('images.*') <div class="error">{{ $message }}</div> @enderror
             </section>
- 
+
             <section class="panel">
                 <h3>Harga &amp; laba</h3>
                 <div class="field">
@@ -151,38 +153,40 @@
                     @error('discount_percent') <div class="error">{{ $message }}</div> @enderror
                 </div>
                 <div class="margin-box" data-existing-stock="{{ $product->exists ? $product->total_stock : '' }}">
-                    <p class="eyebrow">Harga setelah diskon</p><p class="value num" id="final-price">-</p>
-                    <p class="eyebrow">Perkiraan laba</p><p class="value num" id="margin">-</p>
+                    <p class="eyebrow">Harga setelah diskon</p>
+                    <p class="value num" id="final-price">-</p>
+                    <p class="eyebrow">Perkiraan laba</p>
+                    <p class="value num" id="margin">-</p>
                     <div class="kv-row"><span>Laba / pcs</span><strong class="num" id="profit-unit">-</strong></div>
                     <div class="kv-row"><span>Est. omzet batch</span><strong class="num" id="revenue-est">-</strong></div>
                 </div>
             </section>
- 
+
             <section class="panel">
                 <h3>Aturan rilis</h3>
                 @if ($product->exists)
-                    <div class="field">
-                        <label class="label" for="status">Status</label>
-                        <select class="select" id="status" name="status">
-                            @foreach (['draft' => 'Draf (belum tampil)', 'live' => 'Aktif (dijual)', 'locked' => 'Locked (alokasi pre-order)', 'archived' => 'Diarsipkan'] as $value => $label)
-                                <option value="{{ $value }}" @selected(old('status', $product->status) === $value)>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                <div class="field">
+                    <label class="label" for="status">Status</label>
+                    <select class="select" id="status" name="status">
+                        @foreach (['draft' => 'Draf (belum tampil)', 'live' => 'Aktif (dijual)', 'locked' => 'Locked (alokasi pre-order)', 'archived' => 'Diarsipkan'] as $value => $label)
+                        <option value="{{ $value }}" @selected(old('status', $product->status) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 @else
-                    <p class="eyebrow" style="margin-bottom:12px">Status ditentukan oleh tombol Simpan draf atau Simpan &amp; terbitkan.</p>
+                <p class="eyebrow" style="margin-bottom:12px">Status ditentukan oleh tombol Simpan draf atau Simpan &amp; terbitkan.</p>
                 @endif
- 
+
                 <p class="label">Batas pembelian per akun</p>
                 <div class="chips-select" style="margin-bottom:14px">
                     @foreach (['1' => 'Maks 1', '2' => 'Maks 2', '' => 'Bebas'] as $value => $label)
-                        <label class="choice small">
-                            <input type="radio" name="max_per_account" value="{{ $value }}" {{ (string) old('max_per_account', $product->max_per_account ?? '') === (string) $value ? 'checked' : '' }}>
-                            <span>{{ $label }}</span>
-                        </label>
+                    <label class="choice small">
+                        <input type="radio" name="max_per_account" value="{{ $value }}" {{ (string) old('max_per_account', $product->max_per_account ?? '') === (string) $value ? 'checked' : '' }}>
+                        <span>{{ $label }}</span>
+                    </label>
                     @endforeach
                 </div>
- 
+
                 <div class="grid grid-2" style="gap:12px">
                     <div class="field">
                         <label class="label" for="edition_no">No. edisi</label>
@@ -191,48 +195,68 @@
                     <div class="field">
                         <label class="label" for="release_at">Jadwal rilis</label>
                         <input class="input" type="datetime-local" id="release_at" name="release_at"
-                               value="{{ old('release_at', $product->release_at?->format('Y-m-d\TH:i')) }}">
+                            value="{{ old('release_at', $product->release_at?->format('Y-m-d\TH:i')) }}">
                     </div>
                 </div>
             </section>
         </div>
     </div>
 </form>
+
+@if ($product->exists)
+@foreach ($product->images as $image)
+<form id="hapus-foto-{{ $image->id }}" method="POST"
+    action="{{ route('admin.products.images.destroy', [$product, $image]) }}">
+    @csrf
+    @method('DELETE')
+</form>
+@endforeach
+@endif
 @endsection
- 
+
 @push('scripts')
 <script>
-(function () {
-    var price = document.getElementById('price');
-    var cost = document.getElementById('cost_price');
-    var disc = document.getElementById('discount_percent');
-    var box = document.querySelector('.margin-box');
-    var stockInputs = [].slice.call(document.querySelectorAll('.stock-input'));
-    var badge = document.getElementById('total-stock-badge');
- 
-    function rp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
- 
-    function totalStock() {
-        if (stockInputs.length === 0) { return parseInt(box.dataset.existingStock, 10) || 0; }
-        return stockInputs.reduce(function (sum, el) { return sum + (parseInt(el.value, 10) || 0); }, 0);
-    }
- 
-    function update() {
-        var p = parseInt(price.value, 10) || 0;
-        var c = parseInt(cost.value, 10) || 0;
-        var d = parseInt(disc.value, 10) || 0;
-        var f = Math.round(p * (100 - d) / 100);
-        var stock = totalStock();
- 
-        document.getElementById('final-price').textContent = rp(f);
-        document.getElementById('margin').textContent = f > 0 ? (((f - c) / f) * 100).toFixed(1) + '%' : '-';
-        document.getElementById('profit-unit').textContent = rp(f - c);
-        document.getElementById('revenue-est').textContent = rp(f * stock);
-        if (badge) { badge.textContent = stock + ' pcs'; }
-    }
- 
-    [price, cost, disc].concat(stockInputs).forEach(function (el) { el.addEventListener('input', update); });
-    update();
-})();
+    (function() {
+        var price = document.getElementById('price');
+        var cost = document.getElementById('cost_price');
+        var disc = document.getElementById('discount_percent');
+        var box = document.querySelector('.margin-box');
+        var stockInputs = [].slice.call(document.querySelectorAll('.stock-input'));
+        var badge = document.getElementById('total-stock-badge');
+
+        function rp(n) {
+            return 'Rp ' + n.toLocaleString('id-ID');
+        }
+
+        function totalStock() {
+            if (stockInputs.length === 0) {
+                return parseInt(box.dataset.existingStock, 10) || 0;
+            }
+            return stockInputs.reduce(function(sum, el) {
+                return sum + (parseInt(el.value, 10) || 0);
+            }, 0);
+        }
+
+        function update() {
+            var p = parseInt(price.value, 10) || 0;
+            var c = parseInt(cost.value, 10) || 0;
+            var d = parseInt(disc.value, 10) || 0;
+            var f = Math.round(p * (100 - d) / 100);
+            var stock = totalStock();
+
+            document.getElementById('final-price').textContent = rp(f);
+            document.getElementById('margin').textContent = f > 0 ? (((f - c) / f) * 100).toFixed(1) + '%' : '-';
+            document.getElementById('profit-unit').textContent = rp(f - c);
+            document.getElementById('revenue-est').textContent = rp(f * stock);
+            if (badge) {
+                badge.textContent = stock + ' pcs';
+            }
+        }
+
+        [price, cost, disc].concat(stockInputs).forEach(function(el) {
+            el.addEventListener('input', update);
+        });
+        update();
+    })();
 </script>
 @endpush
