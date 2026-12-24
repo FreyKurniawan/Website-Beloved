@@ -111,32 +111,68 @@
 
         <div>
             <section class="panel">
-                <h3>Foto produk</h3>
-                @if ($product->exists && $product->images->isNotEmpty())
-                <p class="eyebrow">Foto terpasang ({{ $product->images->count() }})</p>
-                <div class="chips" style="margin:8px 0 14px">
-                    @foreach ($product->images as $image)
-                    <div style="text-align:center">
-                        <img class="thumb" src="{{ $image->url }}" alt="">
-                        <div class="eyebrow">{{ $image->caption }}</div>
-                        <button type="submit" form="hapus-foto-{{ $image->id }}" class="btn btn-outline"
-                            onclick="return confirm('Hapus foto ini?')">Hapus</button>
-                    </div>
-                    @endforeach
-                </div>
-                @endif
-                <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp">
-                <p class="eyebrow" style="margin:8px 0">JPG atau PNG, maksimal 5 MB per foto. Foto pertama menjadi sampul.</p>
-                <p class="label">Keterangan foto (urut sesuai file)</p>
-                <div class="grid grid-2" style="gap:8px">
-                    @foreach (['Utama', 'Belakang', 'Detail', 'Model'] as $i => $caption)
-                    <input class="input" name="captions[{{ $i }}]" value="{{ old('captions.' . $i, $caption) }}">
-                    @endforeach
-                </div>
-                @error('images.*') <div class="error">{{ $message }}</div> @enderror
-            </section>
 
-            <section class="panel">
+                <div class="foto-head">
+                    <div>
+                        <h3>Foto produk</h3>
+                        <p class="foto-sub">File harus JPG atau PNG</p>
+                    </div>
+                    <div class="foto-add">
+                        <button type="button" class="foto-btn" id="fotoAddBtn">Choose files</button>
+                        <p class="eyebrow">Menambahkan foto lain</p>
+                    </div>
+                </div>
+
+                @if ($product->exists && $product->images->isNotEmpty())
+                    <p class="eyebrow">Foto terpasang ({{ $product->images->count() }})</p>
+                    <div class="chips" style="margin:8px 0 14px">
+                        @foreach ($product->images as $image)
+                            <div style="text-align:center">
+                                <img class="thumb" src="{{ $image->url }}" alt="">
+                                <div class="eyebrow">{{ $image->caption }}</div>
+                                <button type="submit" form="hapus-foto-{{ $image->id }}" class="btn btn-outline"
+                                    onclick="return confirm('Hapus foto ini?')">Hapus</button>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="foto-grid">
+                    @foreach (['foto_utama' => 'Utama', 'foto_belakang' => 'Belakang', 'foto_depan' => 'Depan', 'foto_detail' => 'Detail'] as $field => $label)
+                        <div class="foto-slot">
+                            <div class="foto-info">
+                                <p class="foto-label">{{ $label }}</p>
+                                <label class="foto-btn">Choose files
+                                    <input type="file" class="foto-file" name="{{ $field }}" accept="image/jpeg,image/png">
+                                </label>
+                                <button type="button" class="foto-del">Hapus</button>
+                            </div>
+                            <img class="foto-thumb" alt="">
+                            <div class="error foto-err">@error($field){{ $message }}@enderror</div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="foto-grid foto-extra" id="fotoExtra"></div>
+                @error('foto_tambahan') <div class="error">{{ $message }}</div> @enderror
+                @error('foto_tambahan.*') <div class="error">{{ $message }}</div> @enderror
+
+                <template id="fotoTemplate">
+                    <div class="foto-slot" data-extra>
+                        <div class="foto-info">
+                            <p class="foto-label">Tambahan</p>
+                            <label class="foto-btn">Choose files
+                                <input type="file" class="foto-file" name="foto_tambahan[]" accept="image/jpeg,image/png">
+                            </label>
+                            <button type="button" class="foto-del">Hapus</button>
+                        </div>
+                        <img class="foto-thumb" alt="">
+                        <div class="error foto-err"></div>
+                    </div>
+                </template>
+            </section>  
+
+                        <section class="panel">
                 <h3>Harga &amp; laba</h3>
                 <div class="field">
                     <label class="label" for="price">Harga jual (Rp)</label>
@@ -157,8 +193,8 @@
                     <p class="value num" id="final-price">-</p>
                     <p class="eyebrow">Perkiraan laba</p>
                     <p class="value num" id="margin">-</p>
-                    <div class="kv-row"><span>Laba / pcs</span><strong class="num" id="profit-unit">-</strong></div>
-                    <div class="kv-row"><span>Est. omzet batch</span><strong class="num" id="revenue-est">-</strong></div>
+                <div class="kv-row"><span>Laba / pcs</span><strong class="num" id="profit-unit">-</strong></div>
+                <div class="kv-row"><span>Est. omzet batch</span><strong class="num" id="revenue-est">-</strong></div>
                 </div>
             </section>
 
@@ -258,5 +294,80 @@
         });
         update();
     })();
+</script>
+<script>
+(function () {
+    var MAX_EXTRA = 6;
+    var MAX_SIZE = 5 * 1024 * 1024;
+    var TYPES = ['image/jpeg', 'image/png'];
+
+    var grid = document.querySelector('.foto-grid');
+    var extra = document.getElementById('fotoExtra');
+    var tpl = document.getElementById('fotoTemplate');
+    var addBtn = document.getElementById('fotoAddBtn');
+    if (!grid || !extra || !tpl || !addBtn) { return; }
+
+    function renumber() {
+        var slots = extra.querySelectorAll('.foto-slot');
+        [].forEach.call(slots, function (s, i) {
+            s.querySelector('.foto-label').textContent = 'Tambahan ' + (i + 1);
+        });
+        addBtn.disabled = slots.length >= MAX_EXTRA;
+    }
+
+    function setup(slot) {
+        var input = slot.querySelector('.foto-file');
+        var thumb = slot.querySelector('.foto-thumb');
+        var err = slot.querySelector('.foto-err');
+        var del = slot.querySelector('.foto-del');
+        var url = null;
+
+        function release() {
+            if (url) { URL.revokeObjectURL(url); url = null; }
+        }
+
+        function clear() {
+            release();
+            input.value = '';
+            thumb.removeAttribute('src');
+            slot.classList.remove('is-filled');
+        }
+
+        input.addEventListener('change', function () {
+            err.textContent = '';
+            var file = input.files[0];
+
+            if (!file) { clear(); return; }
+            if (TYPES.indexOf(file.type) === -1) { clear(); err.textContent = 'Format harus JPG atau PNG.'; return; }
+            if (file.size > MAX_SIZE) { clear(); err.textContent = 'Ukuran foto maksimal 5 MB.'; return; }
+
+            release();
+            url = URL.createObjectURL(file);
+            thumb.src = url;
+            slot.classList.add('is-filled');
+        });
+
+        del.addEventListener('click', function () {
+            err.textContent = '';
+            if (slot.hasAttribute('data-extra')) {
+                release();
+                slot.remove();
+                renumber();
+            } else {
+                clear();
+            }
+        });
+    }
+
+    addBtn.addEventListener('click', function () {
+        if (extra.children.length >= MAX_EXTRA) { return; }
+        var slot = tpl.content.firstElementChild.cloneNode(true);
+        extra.appendChild(slot);
+        setup(slot);
+        renumber();
+    });
+
+    [].forEach.call(grid.querySelectorAll('.foto-slot'), setup);
+})();
 </script>
 @endpush
