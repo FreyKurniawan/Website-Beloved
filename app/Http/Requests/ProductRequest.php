@@ -1,21 +1,27 @@
 <?php
- 
+
 namespace App\Http\Requests;
- 
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
- 
+
 class ProductRequest extends FormRequest
 {
+    // BARU: daftar field foto, dipakai juga oleh controller agar tidak ikut masuk ke tabel products
+    public const PHOTO_FIELDS = ['foto_utama', 'foto_belakang', 'foto_depan', 'foto_detail', 'foto_tambahan'];
+
     public function authorize(): bool
     {
         return true;
     }
- 
+
     public function rules(): array
     {
         $current = $this->route('product');
- 
+
+        // BARU: aturan satu foto
+        $photo = ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'];
+
         return [
             'name' => ['required', 'string', 'max:150'],
             'sku' => ['required', 'string', 'max:40', Rule::unique('products', 'sku')->ignore($current)],
@@ -39,6 +45,31 @@ class ProductRequest extends FormRequest
             'stock.*' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'images' => ['nullable', 'array', 'max:8'],
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+
+            // BARU: 4 slot foto utama + foto tambahan
+            'foto_utama' => $photo,
+            'foto_belakang' => $photo,
+            'foto_depan' => $photo,
+            'foto_detail' => $photo,
+            'foto_tambahan' => ['nullable', 'array', 'max:6'],
+            'foto_tambahan.*' => $photo,
         ];
+    }
+
+    // BARU: pesan error 
+    public function messages(): array
+    {
+        $messages = [];
+
+        foreach (['foto_utama', 'foto_belakang', 'foto_depan', 'foto_detail', 'foto_tambahan.*'] as $key) {
+            $messages["$key.image"] = 'File harus berupa gambar JPG atau PNG.';
+            $messages["$key.mimes"] = 'Format foto harus JPG atau PNG.';
+            $messages["$key.max"] = 'Ukuran foto maksimal 5 MB.';
+            $messages["$key.uploaded"] = 'Foto gagal diunggah. Pastikan ukurannya maksimal 5 MB.';
+        }
+
+        $messages['foto_tambahan.max'] = 'Foto tambahan maksimal 6 foto.';
+
+        return $messages;
     }
 }
