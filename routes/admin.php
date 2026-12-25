@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StockController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\CampaignController;
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -39,6 +40,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
+    Route::post('/kampanye-hero', [CampaignController::class, 'update'])->name('campaign.update');
 
     Route::delete('/produk/{product}/foto/{image}', [ProductController::class, 'destroyImage'])
     ->name('products.images.destroy');
