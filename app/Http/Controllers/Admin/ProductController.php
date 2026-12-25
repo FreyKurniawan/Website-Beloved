@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Models\Category;
@@ -19,9 +20,17 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage;
 
+
+
 class ProductController extends Controller
 {
     public const SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'ONE'];
+        public const PHOTO_SLOTS = [
+        'foto_utama'    => ['caption' => 'Utama',    'order' => 0],
+        'foto_belakang' => ['caption' => 'Belakang', 'order' => 1],
+        'foto_depan'    => ['caption' => 'Depan',    'order' => 2],
+        'foto_detail'   => ['caption' => 'Detail',   'order' => 3],
+    ];
 
     public const STOCK_SQL = '(select coalesce(sum(stock), 0) from product_variants where product_variants.product_id = products.id)';
 
@@ -92,7 +101,7 @@ class ProductController extends Controller
             return back()->withInput()->withErrors(['stock' => 'Isi stok awal minimal pada satu ukuran.']);
         }
 
-        $data = $request->safe()->except(['color', 'stock', 'images', 'intent', 'captions']);
+        $data = $request->safe()->except(['color', 'stock', 'images', 'intent', 'captions', ...ProductRequest::PHOTO_FIELDS]);
         $data['status'] = $request->input('intent') === 'publish' ? 'live' : ($data['status'] ?? 'draft');
 
         $product = DB::transaction(function () use ($request, $data, $sizes) {
@@ -135,7 +144,7 @@ class ProductController extends Controller
 
     public function update(ProductRequest $request, Product $product): RedirectResponse
     {
-        $product->update($request->safe()->except(['color', 'stock', 'images', 'intent', 'captions']));
+        $product->update($request->safe()->except(['color', 'stock', 'images', 'intent', 'captions', ...ProductRequest::PHOTO_FIELDS]));
 
         $this->storeImages($request, $product);
 
@@ -174,15 +183,41 @@ class ProductController extends Controller
         ];
     }
 
-    private function storeImages(Request $request, Product $product): void
+        private function storeImages(Request $request, Product $product): void
     {
-        $order = $product->images()->max('sort_order') ?? -1;
+        // 4 slot posisi: satu foto per posisi. Kalau posisinya sudah ada, fotonya diganti.
+        foreach (self::PHOTO_SLOTS as $field => $slot) {
+            $file = $request->file($field);
 
-        foreach ($request->file('images', []) as $index => $file) {
+            if (! $file) {
+                continue;
+            }
+
+            $path = $file->store('products', 'public');
+            $existing = $product->images()->where('caption', $slot['caption'])->first();
+
+            if ($existing) {
+                Storage::disk('public')->delete($existing->path);
+                $existing->update(['path' => $path, 'sort_order' => $slot['order']]);
+            } else {
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'path' => $path,
+                    'caption' => $slot['caption'],
+                    'sort_order' => $slot['order'],
+                ]);
+            }
+        }
+
+        // Foto tambahan: selalu ditambahkan setelah 4 slot utama.
+        $order = max(3, (int) ($product->images()->max('sort_order') ?? 3));
+        $number = $product->images()->where('caption', 'like', 'Tambahan%')->count();
+
+        foreach ($request->file('foto_tambahan', []) as $file) {
             ProductImage::create([
                 'product_id' => $product->id,
                 'path' => $file->store('products', 'public'),
-                'caption' => $request->input("captions.{$index}"),
+                'caption' => 'Tambahan ' . ++$number,
                 'sort_order' => ++$order,
             ]);
         }
