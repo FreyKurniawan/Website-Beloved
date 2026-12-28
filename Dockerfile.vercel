@@ -1,0 +1,9 @@
+FROM dunglas/frankenphp:1-php8.4-bookworm
+RUN install-php-extensions pdo_mysql intl zip
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+COPY . .
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
+&& composer install --no-dev --no-interaction --optimize-autoloader
+COPY Caddyfile /etc/frankenphp/Caddyfile
+CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
