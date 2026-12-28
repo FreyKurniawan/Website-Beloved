@@ -26,8 +26,16 @@ class CampaignController extends Controller
         $oldPath = StoreSetting::get(self::SETTING_KEY);
 
         // Simpan file baru dulu, baru hapus yang lama.
-        $newPath = $request->file('campaign_image')->store('campaigns', 'public');
+        try {
+            $newPath = $request->file('campaign_image')->store('campaigns', 'public');
+        } catch (\Throwable $e) {
+            report($e);
+            $sebab = ($e->getPrevious() ?? $e)->getMessage();
 
+            return redirect()->route('home')->withErrors([
+                'campaign_image' => 'Gagal unggah: ' . \Illuminate\Support\Str::limit($sebab, 500),
+            ]);
+        }
         StoreSetting::set(self::SETTING_KEY, $newPath);
 
         if ($oldPath && $oldPath !== $newPath && str_starts_with($oldPath, 'campaigns/')) {
