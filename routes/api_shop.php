@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Requests\Shop\CheckoutRequest;
