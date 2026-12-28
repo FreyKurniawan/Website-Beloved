@@ -11,10 +11,7 @@
     /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
     $disk = \Illuminate\Support\Facades\Storage::disk('public');
 
-    $campaignPath = \App\Models\StoreSetting::get('hero_campaign_image');
-    $campaignUrl = $campaignPath && $disk->exists($campaignPath)
-        ? $disk->url($campaignPath)
-        : null;
+    $campaignUrl = $campaignPath ? $disk->url($campaignPath) : null;
     $isAdmin = auth()->check() && auth()->user()->isAdmin();
 @endphp
 <section class="hero container">
@@ -38,7 +35,7 @@
             <button type="button" class="campaign-edit" id="campaignEditBtn"
                     title="Ganti foto kampanye" aria-label="Ganti foto kampanye">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 20h9"/>
                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                 </svg>
@@ -57,7 +54,7 @@
 
             <div class="campaign-preview ph" id="campaignPreviewBox">
                 <img id="campaignPreviewImg" alt="Pratinjau foto kampanye"
-                     @if ($campaignUrl) src="{{ $campaignUrl }}" @else style="display:none" @endif>
+                    @if ($campaignUrl) src="{{ $campaignUrl }}" @else style="display:none" @endif>
                 <span id="campaignPreviewText" @if ($campaignUrl) style="display:none" @endif>Belum ada foto dipilih</span>
             </div>
 
@@ -66,7 +63,7 @@
                     <span>Pilih gambar</span><span>JPG, PNG, WebP, maks. 2 MB</span>
                 </label>
                 <input class="input" type="file" id="campaign_image" name="campaign_image"
-                       accept="image/jpeg,image/png,image/webp">
+                    accept="image/jpeg,image/png,image/webp">
                 <div class="error" id="campaignClientError" style="display:none"></div>
                 @error('campaign_image') <div class="error">{{ $message }}</div> @enderror
             </div>
