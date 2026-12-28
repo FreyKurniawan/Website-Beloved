@@ -15,6 +15,9 @@ class ProductImage extends Model
  
     public function getUrlAttribute(): string
     {
-        return asset('storage/' . $this->path);
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        return $disk->url($this->path);
     }
 }

@@ -106,7 +106,10 @@ class Product extends Model
     public function getCoverUrlAttribute(): ?string
     {
         $image = $this->images->first();
- 
-        return $image ? asset('storage/' . $image->path) : null;
+
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        return $image ? $disk->url($image->path) : null;
     }
 }

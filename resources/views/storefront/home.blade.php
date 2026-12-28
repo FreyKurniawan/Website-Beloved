@@ -8,9 +8,12 @@
 
 @section('content')
 @php
+    /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
     $campaignPath = \App\Models\StoreSetting::get('hero_campaign_image');
-    $campaignUrl = $campaignPath && \Illuminate\Support\Facades\Storage::disk('public')->exists($campaignPath)
-        ? asset('storage/' . $campaignPath)
+    $campaignUrl = $campaignPath && $disk->exists($campaignPath)
+        ? $disk->url($campaignPath)
         : null;
     $isAdmin = auth()->check() && auth()->user()->isAdmin();
 @endphp
@@ -24,7 +27,7 @@
             <a href="{{ route('archive.index') }}" class="eyebrow">Lihat arsip &rarr;</a>
         </div>
     </div>
-        <div class="campaign-box">
+    <div class="campaign-box">
         @if ($campaignUrl)
             <img src="{{ $campaignUrl }}" alt="Foto kampanye" class="campaign-img">
         @else
@@ -45,7 +48,8 @@
 </section>
 
 @if ($isAdmin)
-    <dialog id="campaignModal" class="campaign-modal" aria-labelledby="campaignModalTitle">
+    <dialog id="campaignModal" class="campaign-modal" aria-labelledby="campaignModalTitle"
+            data-open="{{ $errors->has('campaign_image') ? '1' : '0' }}">
         <form method="POST" action="{{ route('admin.campaign.update') }}" enctype="multipart/form-data" id="campaignForm">
             @csrf
             <p class="eyebrow">Admin // Hero Section</p>
@@ -53,9 +57,8 @@
 
             <div class="campaign-preview ph" id="campaignPreviewBox">
                 <img id="campaignPreviewImg" alt="Pratinjau foto kampanye"
-                     @if ($campaignUrl) src="{{ $campaignUrl }}" @endif
-                     style="{{ $campaignUrl ? '' : 'display:none' }}">
-                <span id="campaignPreviewText" style="{{ $campaignUrl ? 'display:none' : '' }}">Belum ada foto dipilih</span>
+                     @if ($campaignUrl) src="{{ $campaignUrl }}" @else style="display:none" @endif>
+                <span id="campaignPreviewText" @if ($campaignUrl) style="display:none" @endif>Belum ada foto dipilih</span>
             </div>
 
             <div class="field">
@@ -104,7 +107,7 @@
 
     <div class="grid grid-4" style="margin-top:24px">
         @foreach ($featured as $product)
-        @include('storefront._product-card', ['product' => $product])
+            @include('storefront._product-card', ['product' => $product])
         @endforeach
     </div>
 
@@ -213,9 +216,9 @@
         save.textContent = 'Menyimpan...';
     });
 
-    @if ($errors->has('campaign_image'))
-    modal.showModal();
-    @endif
+    if (modal.dataset.open === '1') {
+        modal.showModal();
+    }
 })();
 </script>
 @endif

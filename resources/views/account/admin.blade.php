@@ -1,12 +1,12 @@
 @extends('layouts.admin')
- 
+
 @section('title', 'Pengaturan Akun')
 @section('crumb', 'Pengaturan akun')
- 
+
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/beloved.css') }}">
+<link rel="stylesheet" href="{{ asset('css/beloved.css') }}">
 @endpush
- 
+
 @section('content')
 <div class="page-head">
     <div>
@@ -17,7 +17,7 @@
         <strong>{{ $user->name }}</strong><br><span class="eyebrow">Pemilik Toko</span>
     </div>
 </div>
- 
+
 <form method="POST" action="{{ route('admin.account.profile') }}" class="account-card">
     @csrf @method('PUT')
     <h2>Profil admin</h2>
@@ -44,7 +44,7 @@
     </div>
     <div class="account-actions"><button class="btn">Simpan profil</button></div>
 </form>
- 
+
 <form method="POST" action="{{ route('admin.account.password') }}" class="account-card">
     @csrf @method('PUT')
     <h2>Ubah kata sandi</h2>
@@ -66,7 +66,7 @@
     </div>
     <div class="account-actions"><button class="btn btn-soft">Perbarui kata sandi</button></div>
 </form>
- 
+
 <div class="account-card" style="display:flex;justify-content:space-between;align-items:center">
     <div>
         <h2 style="border:0;margin:0;padding:0">Keluar dari akun admin</h2>

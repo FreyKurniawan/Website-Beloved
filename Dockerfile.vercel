@@ -7,3 +7,4 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 && composer install --no-dev --no-interaction --optimize-autoloader
 COPY Caddyfile /etc/frankenphp/Caddyfile
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+&& composer install --no-dev --no-interaction --optimize-autoloader && php artisan storage:link

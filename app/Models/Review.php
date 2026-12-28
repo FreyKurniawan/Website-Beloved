@@ -43,6 +43,9 @@ class Review extends Model
  
     public function getPhotoUrlAttribute(): ?string
     {
-        return $this->photo_path ? asset('storage/' . $this->photo_path) : null;
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        return $this->photo_path ? $disk->url($this->photo_path) : null;
     }
 }
