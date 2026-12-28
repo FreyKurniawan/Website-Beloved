@@ -67,7 +67,7 @@ class CartService
         $targetQty = $currentQty + $quantity;
 
         $maxPerAccount = (int) ($variant->product->max_per_account ?? 0);
-        if ($maxPerAccount > 0 && $targetQty > $maxPerAccount) {
+        if ($maxPerAccount > 0 && $targetQty + $this->otherVariantsQty($variant) > $maxPerAccount) {
             return [
                 'ok' => false,
                 'message' => "Maksimal pembelian produk ini adalah {$maxPerAccount} pcs per akun.",
@@ -95,6 +95,17 @@ class CartService
             'message' => 'Produk berhasil ditambahkan ke keranjang.',
         ];
     }
+    /** Jumlah ukuran/warna lain dari produk yang sama di keranjang. */
+    private function otherVariantsQty(ProductVariant $variant): int
+    {
+        $items = $this->rawItems();
+        unset($items[$variant->id]);
+
+        return (int) ProductVariant::where('product_id', $variant->product_id)
+            ->whereIn('id', array_keys($items))
+            ->pluck('id')
+            ->sum(fn($id) => $items[$id]);
+    }
 
     public function updateQuantity(int $variantId, int $quantity): array
     {
@@ -117,7 +128,7 @@ class CartService
         }
 
         $maxPerAccount = (int) ($variant->product->max_per_account ?? 0);
-        if ($maxPerAccount > 0 && $quantity > $maxPerAccount) {
+        if ($maxPerAccount > 0 && $quantity + $this->otherVariantsQty($variant) > $maxPerAccount) {
             return [
                 'ok' => false,
                 'message' => "Maksimal pembelian produk ini adalah {$maxPerAccount} pcs per akun.",
@@ -148,7 +159,7 @@ class CartService
 
         $selected = array_values(array_filter(
             $this->selectedIds(),
-            fn (int $id) => $id !== $variantId
+            fn(int $id) => $id !== $variantId
         ));
         $this->session->put(self::SELECTION_KEY, $selected);
 
@@ -189,7 +200,7 @@ class CartService
 
         return array_values(array_filter(
             array_map('intval', $rawSelected),
-            fn (int $id) => in_array($id, $validIds, true)
+            fn(int $id) => in_array($id, $validIds, true)
         ));
     }
 

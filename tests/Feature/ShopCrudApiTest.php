@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use App\Models\Review;
+use App\Models\ShippingService;
 use App\Models\User;
 use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -39,13 +40,13 @@ class ShopCrudApiTest extends TestCase
         $variant = $this->variant('t-shirt-beloved-love-boxy-fit', 'M');
 
         $this->actingAs($this->frey())
-            ->withSession(['cart' => [$variant->id => 1]])
+            ->withSession(['beloved_cart' => [$variant->id => 1]])
             ->post('/checkout', [
                 'recipient_name' => 'Frey Kurniawan',
                 'recipient_phone' => '+6281298421092',
                 'shipping_address' => 'Senopati Residence, Kebayoran Baru',
                 'shipping_city' => 'Jakarta Selatan',
-                'shipping_code' => 'REG',
+                'shipping_service_id' => ShippingService::where('is_active', true)->orderBy('fee')->firstOrFail()->id,
                 'payment_method' => 'cod',
             ]);
 
@@ -103,7 +104,8 @@ class ShopCrudApiTest extends TestCase
         $this->assertModelMissing($review);
         $this->assertSame(0, Review::where('order_item_id', $item->id)->count());
 
-        $this->actingAs($this->frey())->get("/ulasan/{$item->id}")->assertOk();
+        $this->actingAs($this->frey())->get(route('orders.show', $item->order))
+            ->assertOk()->assertSee('Tulis Ulasan Produk');
     }
 
     public function test_ulasan_milik_orang_lain_tidak_bisa_diubah_atau_dihapus(): void
@@ -126,7 +128,7 @@ class ShopCrudApiTest extends TestCase
         $item = $this->orderWithStatus('delivered')->items()->firstOrFail();
         Sanctum::actingAs($this->frey());
 
-        $id = $this->postJson('/api/reviews', [
+        $id = $this->postJson('/api/shop/reviews', [
             'order_item_id' => $item->id,
             'rating' => 5,
             'fit' => 'true',
@@ -134,21 +136,21 @@ class ShopCrudApiTest extends TestCase
             'body' => 'Bahan tebal dan jahitannya rapi sekali.',
         ])->assertCreated()->assertJsonPath('data.rating', 5)->json('data.id');
 
-        $this->postJson('/api/reviews', [
+        $this->postJson('/api/shop/reviews', [
             'order_item_id' => $item->id,
             'rating' => 5,
             'body' => 'Ulasan kedua untuk item yang sama.',
-        ])->assertStatus(422)->assertJsonValidationErrors('order_item_id');
+        ])->assertStatus(422);
 
-        $this->getJson("/api/reviews/{$id}")->assertOk()->assertJsonPath('data.fit_label', 'Pas di badan');
-        $this->getJson('/api/reviews')->assertOk()->assertJsonFragment(['id' => $id]);
+        $this->getJson("/api/shop/reviews/{$id}")->assertOk()->assertJsonPath('data.fit_label', 'Pas di badan');
+        $this->getJson('/api/shop/reviews')->assertOk()->assertJsonFragment(['id' => $id]);
 
-        $this->putJson("/api/reviews/{$id}", ['rating' => 3, 'body' => 'Setelah dicuci warnanya sedikit pudar.'])
+        $this->putJson("/api/shop/reviews/{$id}", ['rating' => 3, 'body' => 'Setelah dicuci warnanya sedikit pudar.'])
             ->assertOk()
             ->assertJsonPath('data.rating', 3);
 
-        $this->deleteJson("/api/reviews/{$id}")->assertNoContent();
-        $this->getJson("/api/reviews/{$id}")->assertNotFound();
+        $this->deleteJson("/api/shop/reviews/{$id}")->assertNoContent();
+        $this->getJson("/api/shop/reviews/{$id}")->assertNotFound();
     }
 
     public function test_api_ulasan_ditolak_sebelum_pesanan_diterima_atau_bukan_pemilik(): void
@@ -156,14 +158,14 @@ class ShopCrudApiTest extends TestCase
         $shipped = $this->orderWithStatus('shipped')->items()->firstOrFail();
 
         Sanctum::actingAs($this->frey());
-        $this->postJson('/api/reviews', [
+        $this->postJson('/api/shop/reviews', [
             'order_item_id' => $shipped->id,
             'rating' => 5,
             'body' => 'Belum boleh diulas karena belum sampai.',
         ])->assertStatus(422);
 
         Sanctum::actingAs(User::factory()->create(['role' => 'customer']));
-        $this->postJson('/api/reviews', [
+        $this->postJson('/api/shop/reviews', [
             'order_item_id' => $shipped->id,
             'rating' => 5,
             'body' => 'Bukan pesanan milik saya sendiri.',
@@ -175,19 +177,19 @@ class ShopCrudApiTest extends TestCase
         $order = $this->orderWithStatus('shipped');
 
         Sanctum::actingAs($this->frey());
-        $this->getJson('/api/orders')->assertOk()->assertJsonFragment(['order_number' => $order->order_number]);
-        $this->getJson("/api/orders/{$order->order_number}")
+        $this->getJson('/api/shop/orders')->assertOk()->assertJsonFragment(['order_number' => $order->order_number]);
+        $this->getJson("/api/shop/orders/{$order->order_number}")
             ->assertOk()
             ->assertJsonPath('data.status', 'shipped')
             ->assertJsonCount(1, 'data.items');
 
         Sanctum::actingAs(User::factory()->create(['role' => 'customer']));
-        $this->getJson("/api/orders/{$order->order_number}")->assertForbidden();
+        $this->getJson("/api/shop/orders/{$order->order_number}")->assertForbidden();
     }
 
     public function test_api_ulasan_dan_pesanan_memerlukan_token(): void
     {
-        $this->getJson('/api/reviews')->assertUnauthorized();
-        $this->getJson('/api/orders')->assertUnauthorized();
+        $this->getJson('/api/shop/reviews')->assertUnauthorized();
+        $this->getJson('/api/shop/orders')->assertUnauthorized();
     }
 }

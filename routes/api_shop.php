@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 Route::middleware('web')
     ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)
@@ -332,6 +333,86 @@ Route::middleware('web')
                 ], 201);
             })->name('reviews.store');
 
+            $format = fn(Review $review) => $review->toArray()
+                + ['fit_label' => Review::FIT_LABELS[$review->fit] ?? null];
+
+            Route::get('/reviews', function (Request $request) use ($format) {
+                $reviews = Review::where('user_id', $request->user()->id)->latest()->get();
+
+                return response()->json(['data' => $reviews->map($format)]);
+            })->name('reviews.index');
+
+            Route::get('/reviews/{review}', function (Request $request, Review $review) use ($format) {
+                abort_unless((int) $review->user_id === (int) $request->user()->id, 403);
+
+                return response()->json(['data' => $format($review)]);
+            })->name('reviews.show');
+
+            Route::put('/reviews/{review}', function (Request $request, Review $review) use ($format) {
+                abort_unless((int) $review->user_id === (int) $request->user()->id, 403);
+
+                $review->update($request->validate([
+                    'rating' => ['required', 'integer', 'min:1', 'max:5'],
+                    'fit' => ['sometimes', 'nullable', Rule::in(array_keys(Review::FIT_LABELS))],
+                    'highlights' => ['sometimes', 'nullable', 'array'],
+                    'highlights.*' => ['string', 'max:80'],
+                    'body' => ['required', 'string', 'min:5', 'max:2000'],
+                ]));
+
+                return response()->json(['data' => $format($review)]);
+            })->name('reviews.update');
+
+            Route::delete('/reviews/{review}', function (Request $request, Review $review) {
+                abort_unless((int) $review->user_id === (int) $request->user()->id, 403);
+
+                if ($review->photo_path) {
+                    Storage::disk('public')->delete($review->photo_path);
+                }
+                $review->delete();
+
+                return response()->noContent();
+            })->name('reviews.destroy');
+            
+            // 
+            $format = fn(Review $review) => $review->toArray()
+                + ['fit_label' => Review::FIT_LABELS[$review->fit] ?? null];
+
+            Route::get('/reviews', function (Request $request) use ($format) {
+                $reviews = Review::where('user_id', $request->user()->id)->latest()->get();
+
+                return response()->json(['data' => $reviews->map($format)]);
+            })->name('reviews.index');
+
+            Route::get('/reviews/{review}', function (Request $request, Review $review) use ($format) {
+                abort_unless((int) $review->user_id === (int) $request->user()->id, 403);
+
+                return response()->json(['data' => $format($review)]);
+            })->name('reviews.show');
+
+            Route::put('/reviews/{review}', function (Request $request, Review $review) use ($format) {
+                abort_unless((int) $review->user_id === (int) $request->user()->id, 403);
+
+                $review->update($request->validate([
+                    'rating' => ['required', 'integer', 'min:1', 'max:5'],
+                    'fit' => ['sometimes', 'nullable', Rule::in(array_keys(Review::FIT_LABELS))],
+                    'highlights' => ['sometimes', 'nullable', 'array'],
+                    'highlights.*' => ['string', 'max:80'],
+                    'body' => ['required', 'string', 'min:5', 'max:2000'],
+                ]));
+
+                return response()->json(['data' => $format($review)]);
+            })->name('reviews.update');
+
+            Route::delete('/reviews/{review}', function (Request $request, Review $review) {
+                abort_unless((int) $review->user_id === (int) $request->user()->id, 403);
+
+                if ($review->photo_path) {
+                    Storage::disk('public')->delete($review->photo_path);
+                }
+                $review->delete();
+
+                return response()->noContent();
+            })->name('reviews.destroy');
 
             // Pengajuan tukar ukuran
             Route::post('/exchanges', function (Request $request) {

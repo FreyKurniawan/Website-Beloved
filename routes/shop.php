@@ -37,4 +37,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
     Route::post('/tukar-ukuran', [ExchangeController::class, 'store'])->name('exchanges.store');
+    
+    Route::get('/ulasan-saya', [ReviewController::class, 'index'])->name('reviews.index');
+    Route::get('/ulasan/{review}/edit', [ReviewController::class, 'edit'])->name('reviews.edit');
+    Route::put('/ulasan/{review}', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
