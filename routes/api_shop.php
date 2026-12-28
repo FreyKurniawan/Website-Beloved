@@ -19,7 +19,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 
 Route::middleware('web')
-    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)
+    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class)
     ->prefix('shop')
     ->name('shop.')
     ->group(function () {
