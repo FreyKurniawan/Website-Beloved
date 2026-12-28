@@ -11,6 +11,7 @@
     /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
     $disk = \Illuminate\Support\Facades\Storage::disk('public');
 
+    $campaignPath = \App\Models\StoreSetting::get('hero_campaign_image');
     $campaignUrl = $campaignPath ? $disk->url($campaignPath) : null;
     $isAdmin = auth()->check() && auth()->user()->isAdmin();
 @endphp
