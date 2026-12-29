@@ -52,7 +52,7 @@
             <div class="field">
                 <label class="label" for="sort">Urutkan</label>
                 <select class="select" id="sort" name="sort">
-                    @foreach (['terbaru' => 'Paling sesuai', 'termurah' => 'Harga terendah', 'termahal' => 'Harga tertinggi', 'nama' => 'Nama A-Z'] as $value => $label)
+                    @foreach (['terbaru' => 'Paling sesuai', 'termurah' => 'Harga terendah', 'termahal' => 'Harga tertinggi', 'nama' => 'Nama A-Z', 'nama_desc' => 'Nama Z-A'] as $value => $label)
                     <option value="{{ $value }}" {{ request('sort', 'terbaru') === $value ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
@@ -63,6 +63,34 @@
         </aside>
 
         <section>
+            @if (request('q'))
+            <p class="eyebrow" style="margin-bottom:16px">
+                Hasil pencarian untuk {{ request('q') }}
+            </p>
+            @endif
+
+            <!-- untuk min_price -->
+            @if (request()->filled('min_price'))
+            <p class="eyebrow" style="margin-bottom:16px">
+                Harga minimal Rp {{ number_format(request('min_price'), 0, ',', '.') }}
+            </p>
+            @endif
+
+            <!-- untuk max_price -->
+            @if (request('max_price')) 
+            <p class="eyebrow" style="margin-bottom:16px">
+                Harga maksimal Rp {{ number_format(request('max_price'), 0, ',', '.') }}
+            </p>
+            @endif
+
+            <!-- untuk sizes -->
+            @if (request('sizes'))
+            <p class="eyebrow" style="margin-bottom:16px">
+                Ukuran: {{ implode(', ', (array) request('sizes')) }}
+            </p>
+            @endif
+
+        
             <p class="eyebrow" style="margin-bottom:16px">
                 Menampilkan {{ $products->count() }} dari {{ $products->total() }} produk (total live {{ $totalLive }})
             </p>

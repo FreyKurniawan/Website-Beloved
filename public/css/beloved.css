@@ -177,6 +177,7 @@ h3 {
 .btn-sm {
     padding: 8px 12px;
     font-size: 11px;
+    
 }
 .btn[disabled],
 .btn.is-disabled {

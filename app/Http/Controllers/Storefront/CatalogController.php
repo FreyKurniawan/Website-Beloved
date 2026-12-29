@@ -21,7 +21,7 @@ class CatalogController extends Controller
             'max_price' => ['nullable', 'integer', 'min:0'],
             'sizes' => ['nullable', 'array'],
             'sizes.*' => ['in:' . implode(',', self::SIZES)],
-            'sort' => ['nullable', 'in:terbaru,termurah,termahal,nama'],
+            'sort' => ['nullable', 'in:terbaru,termurah,termahal,nama,nama_desc'],
         ]);
 
         $query = Product::query()
@@ -51,6 +51,7 @@ class CatalogController extends Controller
             'termurah' => $query->orderBy('price'),
             'termahal' => $query->orderByDesc('price'),
             'nama' => $query->orderBy('name'),
+            'nama_desc' => $query->orderByDesc('name'),
             default => $query->orderBy('id'),
         };
 

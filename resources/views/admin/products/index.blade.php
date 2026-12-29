@@ -87,7 +87,7 @@
             </td>
             <td>
                 <strong class="num">{{ $total }} pcs</strong>
-                <div class="stockbar {{ $product->stock_status !== 'aman' ? 'low' : '' }}"><i style="width:{{ min(100, (int) round($total / 250 * 100)) }}%"></i></div>
+                <div class="stockbar {{ $product->stock_status !== 'aman' ? 'low' : '' }}"><i @style(['width: ' . min(100, (int) round($total / 250 * 100)) . '%'])></i></div>
                 <small class="eyebrow">{{ $product->stock_status }}</small>
             </td>
             @php
@@ -101,12 +101,13 @@
             @endphp
             <td><span class="badge {{ $label === 'Aktif' ? '' : ($label === 'Hampir habis' ? 'badge-red' : 'badge-soft') }}">{{ $label }}</span></td>
             <td>
+                <div style="display:flex;flex-direction:column;gap:6px;width:100px">
                 <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-sm btn-soft">Ubah</a>
-                <a href="{{ route('admin.stock.index', ['q' => $product->sku]) }}" class="btn btn-sm btn-outline">+ Stok</a>
-                <form method="POST" action="{{ route('admin.products.destroy', $product) }}" style="display:inline"
-                      onsubmit="return confirm('Hapus produk ini? Tindakan ini tidak dapat dibatalkan.')">
+                <a href="{{ route('admin.stock.index', ['q' => $product->sku]) }}" class="btn btn-sm btn-soft">+ Stok</a>
+                <form method="POST" action="{{ route('admin.products.destroy', $product) }}" style="display:flex;flex-direction:column;gap:6px;width:100px;"
+                    onsubmit="return confirm('Hapus produk ini? Tindakan ini tidak dapat dibatalkan.')">
                     @csrf @method('DELETE')
-                    <button class="btn btn-sm btn-outline">Hapus</button>
+                    <button class="btn btn-sm btn-soft">Hapus</button>
                 </form>
             </td>
         </tr>
