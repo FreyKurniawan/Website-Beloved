@@ -40,6 +40,7 @@
     <a href="{{ route('login') }}" class="btn btn-red">Masuk untuk reservasi slot</a>
     @endauth
 
+
     @if ($preview->isNotEmpty())
     <div class="grid grid-4" style="margin-top:32px">
         @foreach ($preview as $product)

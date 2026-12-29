@@ -123,28 +123,26 @@ class CatalogSeeder extends Seeder
 
         // Capsule 05 (pre-order, status locked): 150 + 80 = 230 pcs sesuai alokasi drop.
         $this->add($cat['outerwear-hoodies'], $drop['capsule-05-cyber-archive'], [
-            'name' => 'T-Shirt // Beloved “Love” Boxy Fit',
-            'slug' => 't-shirt-beloved-love-boxy-fit',
-            'sku' => 'BLVD-TEE-04-LOV',
-            'price' => 110000,
-            'cost_price' => 44000,
-            'status' => 'live',
-            'gsm' => 450,
-            'material' => '450 GSM French Terry',
-            'description' => 'Dirancang dengan siluet boxy drop-shoulder yang tegas untuk ruang gerak maksimal. Menggunakan bahan 450 GSM French Terry dengan jahitan double-needle flatlock dan proses acid-wash mineral yang unik di setiap helai.',
-        ], 'Black', ['S' => 40, 'M' => 60, 'L' => 70, 'XL' => 30, 'XXL' => 10], $admin);
+            'name' => 'Raw Edge Heavy Knit',
+            'slug' => 'raw-edge-heavy-knit',
+            'sku' => 'BLVD-KNT-05-RAW',
+            'price' => 1150000,
+            'cost_price' => 480000,
+            'status' => 'locked',
+            'gsm' => 750,
+            'material' => '750 GSM Knit',
+            'description' => 'Rajutan tebal 750 GSM dengan tepi mentah, alokasi pre-order Capsule 05.',
+        ], 'Charcoal', ['M' => 50, 'L' => 60, 'XL' => 40], $admin);
 
         $this->add($cat['outerwear-hoodies'], $drop['capsule-05-cyber-archive'], [
-            'name' => 'T-Shirt // Beloved x Morphi Boxy Fit',
-            'slug' => 't-shirt-beloved-x-morphi-boxy-fit',
-            'sku' => 'BLVD-TEE-04-MRP',
-            'price' => 110000,
-            'cost_price' => 44000,
-            'status' => 'live',
-            'edition_no' => 4,
-            'gsm' => 450,
-            'material' => '450 GSM French Terry',
-            'description' => 'Kaos boxy fit kolaborasi Beloved x Morphi dengan sablon tipografi chrome.',
+            'name' => 'Storm Shell Jacket',
+            'slug' => 'storm-shell-jacket',
+            'sku' => 'BLVD-JKT-05-STM',
+            'price' => 1490000,
+            'cost_price' => 620000,
+            'status' => 'locked',
+            'material' => '3L Waterproof',
+            'description' => 'Jaket shell tahan air tiga lapis, alokasi pre-order Capsule 05.',
         ], 'Black', ['M' => 25, 'L' => 35, 'XL' => 20], $admin);
 
         $this->add($cat['aksesoris'], $drop['accessories-gear'], [
