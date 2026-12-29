@@ -11,15 +11,24 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
- 
+
     protected $fillable = [
-        'name', 'email', 'phone', 'password', 'role', 'tier',
-        'member_code', 'city', 'height_cm', 'weight_kg',
-        'favorite_size', 'terms_accepted_at',
+        'name',
+        'email',
+        'phone',
+        'password',
+        'role',
+        'tier',
+        'member_code',
+        'city',
+        'height_cm',
+        'weight_kg',
+        'favorite_size',
+        'terms_accepted_at',
     ];
- 
+
     protected $hidden = ['password', 'remember_token'];
- 
+
     protected function casts(): array
     {
         return [
@@ -28,12 +37,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
- 
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
     }
- 
+
     public function getTierLabelAttribute(): string
     {
         return match ((int) $this->tier) {
@@ -42,7 +51,7 @@ class User extends Authenticatable
             default => 'TIER I',
         };
     }
- 
+
     /** Nama tier untuk tampilan pelanggan. */
     public function getTierNameAttribute(): string
     {
@@ -52,22 +61,22 @@ class User extends Authenticatable
             default => 'Member',
         };
     }
- 
+
     public function addresses()
     {
         return $this->hasMany(Address::class);
     }
- 
+
     public function wishlistItems()
     {
         return $this->hasMany(WishlistItem::class);
     }
- 
+
     public function orders()
     {
         return $this->hasMany(Order::class);
     }
- 
+
     public function reviews()
     {
         return $this->hasMany(Review::class);

@@ -1,11 +1,11 @@
 <?php
- 
+
 namespace Database\Seeders;
- 
+
 use App\Models\Address;
 use App\Models\User;
 use Illuminate\Database\Seeder;
- 
+
 class UserSeeder extends Seeder
 {
     public function run(): void
@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
             'password' => 'Admin12345!',
             'role' => 'admin',
         ]);
- 
+
         $customers = [
             ['Frey Kurniawan', 'frey@beloved.test', '+6281298421092', 2, 'MEM-0402', 'Jakarta Selatan', 180, 74, 'L'],
             ['Sinta Maharani', 'sinta@beloved.test', '+6281200000118', 3, 'MEM-0118', 'Bandung', 166, 54, 'S'],
@@ -23,7 +23,7 @@ class UserSeeder extends Seeder
             ['Nadia Pratiwi', 'nadia@beloved.test', '+6281200000912', 1, 'MEM-0912', 'Tangerang', 162, 52, 'M'],
             ['Dimas Santoso', 'dimas@beloved.test', '+6281200001044', 1, 'MEM-1044', 'Yogyakarta', 174, 68, 'M'],
         ];
- 
+
         foreach ($customers as [$name, $email, $phone, $tier, $code, $city, $height, $weight, $size]) {
             User::updateOrCreate(['email' => $email], [
                 'name' => $name,
@@ -39,9 +39,9 @@ class UserSeeder extends Seeder
                 'terms_accepted_at' => now(),
             ]);
         }
- 
+
         $frey = User::where('email', 'frey@beloved.test')->first();
- 
+
         Address::updateOrCreate(['user_id' => $frey->id, 'label' => 'Rumah'], [
             'recipient_name' => 'Frey Kurniawan',
             'phone' => '+6281298421092',
